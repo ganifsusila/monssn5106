@@ -49,7 +49,7 @@ button{background:#6b0218;color:white;border:none}
 <select name="status_lapangan" onchange="warna(this,'tgl_selesai_lapangan')">
   <option>Belum</option><option>Proses</option><option>Selesai</option>
 </select>
-
+<label>Tanggal Selesai Lapangan</label>
 <input type="date" name="tgl_selesai_lapangan">
 <textarea name="catatan_lapangan" placeholder="Catatan Lapangan"></textarea>
 
@@ -57,15 +57,17 @@ button{background:#6b0218;color:white;border:none}
 <select name="status_pemeriksaan" onchange="warna(this,'tgl_selesai_pemeriksaan')">
   <option>Belum</option><option>Proses</option><option>Selesai</option>
 </select>
+<label>Tanggal Selesai Pemeriksaaan</label>
 <input type="date" name="tgl_selesai_pemeriksaan">
-<textarea name="catatan_pemeriksaan"></textarea>
+<textarea name="catatan_pemeriksaan" placeholder="Catatan Pemeriksaan"></textarea>
 
 <label>Status Pengolahan</label>
 <select name="status_pengolahan" onchange="warna(this,'tgl_selesai_pengolahan')">
   <option>Belum</option><option>Proses</option><option>Selesai</option>
 </select>
+<label>Tanggal Selesai Pengolahan</label>
 <input type="date" name="tgl_selesai_pengolahan">
-<textarea name="catatan_pengolahan"></textarea>
+<textarea name="catatan_pengolahan" placeholder="Catatan Pengolahan"></textarea>
 
 <label >Petugas Pendataan</label>
 <input name="pendata" placeholder="Pendata" readonly>
