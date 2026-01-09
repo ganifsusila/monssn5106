@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring Pendataan</title>
+<style>
+body{font-family:Arial;background:#f5f5f5;padding:10px}
+.card{background:white;padding:12px;border-radius:8px;margin-bottom:10px}
+.badge{padding:2px 8px;border-radius:10px;color:white;font-size:12px}
+.merah{background:#d32f2f}
+.kuning{background:#f9a825}
+.hijau{background:#2e7d32}
+button{width:100%;padding:6px;background:#6b0218;color:white;border:none}
+input{width:100%;padding:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<h3>Form Monitoring Pendataan Susenas Maret 2026</h3>
+<input id="cari" placeholder="Cari NKS / Pendata / Pengawas / Pengolah">
+
+<div id="list"></div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzBUygParmLy7GLvQySFd2hRj6YqGD3twpmMIdzu6T8w7uLtbbqb5Xru1y8k22mCDoF/exec";
+let DATA=[];
+
+function warna(s){
+  if(!s) return "merah";
+  if(s=="Selesai") return "hijau";
+  if(s=="Proses") return "kuning";
+  return "merah";
+}
+
+fetch(API).then(r=>r.json()).then(d=>{
+  DATA=d; tampil(d);
+});
+
+function tampil(d){
+  list.innerHTML=d.map(x=>`
+    <div class="card">
+      <b>NKS ${x.kode_nks} | Ruta ${x.no_ruta}</b><br>
+      Pendata: ${x.pendata||"-"}<br>
+      Pengawas: ${x.pengawas||"-"}<br>
+      Pengolah: ${x.pengolah||"-"}<br>
+      Lapangan: <span class="badge ${warna(x.status_lapangan)}">${x.status_lapangan||"Belum"}</span><br>
+      Pemeriksaan: <span class="badge ${warna(x.status_pemeriksaan)}">${x.status_pemeriksaan||"Belum"}</span><br>
+      Pengolahan: <span class="badge ${warna(x.status_pengolahan)}">${x.status_pengolahan||"Belum"}</span><br>      
+      <button onclick='edit(${JSON.stringify(x)})'>Edit</button>
+    </div>
+  `).join("");
+}
+
+cari.oninput=e=>{
+  const k=e.target.value.toLowerCase();
+  tampil(DATA.filter(x=>
+    (x.kode_nks||"").toLowerCase().includes(k)||
+    //(x.no_ruta||"").toLowerCase().includes(k)||
+    (x.pendata||"").toLowerCase().includes(k)||
+    (x.pengawas||"").toLowerCase().includes(k)||
+    (x.pengolah||"").toLowerCase().includes(k)
+  ));
+};
+
+function edit(d){
+  localStorage.setItem("edit",JSON.stringify(d));
+  location.href="edit.html";
+}
+</script>
+
+<script>
+//fitur top dan down page
+function scrollTopPage(){
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function scrollBottomPage(){
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+}
+</script>
+<button class="scroll-btn up" onclick="scrollTopPage()">&#8593;</button>
+<button class="scroll-btn down" onclick="scrollBottomPage()">&#8595;</button>
+</body>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  font-family:system-ui, Arial;
+  background:#f2f2f2;
+  margin:0;
+  padding:12px;
+}
+form{
+  background:#ffffff;
+  padding:16px;
+  border-radius:12px;
+}
+h2{
+  text-align:center;
+  margin-bottom:16px;
+}
+label{
+  font-weight:600;
+  margin-top:14px;
+  display:block;
+}
+input, select, textarea{
+  width:100%;
+  padding:14px;
+  margin-top:6px;
+  font-size:16px; /* penting agar keyboard HP nyaman */
+  border:1px solid #ccc;
+  border-radius:10px;
+}
+input:focus, select:focus, textarea:focus{
+  outline:none;
+  border-color:#1976d2;
+}
+textarea{
+  resize:none;
+}
+button{
+  margin-top:24px;
+  padding:16px;
+  width:100%;
+  font-size:18px;
+  font-weight:bold;
+  background:#1976d2;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+}
+button:active{
+  transform:scale(0.98);
+}
+
+.scroll-btn{
+  position:fixed;
+  right:16px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:none;
+  font-size:22px;
+  font-weight:bold;
+  background:#6b0218;
+  color:white;
+  box-shadow:0 4px 10px rgba(0,0,0,0.25);
+  z-index:999;
+}
+
+.scroll-btn.up{
+  bottom:80px;
+}
+
+.scroll-btn.down{
+  bottom:20px;
+}
+
+</style>
+
+</html>

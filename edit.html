@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Pendataan</title>
+<style>
+body{font-family:Arial;background:#f5f5f5;padding:10px}
+.card{background:white;padding:15px;border-radius:8px}
+input,select,textarea,button{width:100%;padding:10px;margin-bottom:10px}
+input[readonly]{background:#eee}
+.status-belum{background:#ffebee}
+.status-proses{background:#fffde7}
+.status-selesai{background:#e8f5e9}
+button{background:#6b0218;color:white;border:none}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h3>Edit Pendataan</h3>
+<form id="f">
+<input type="hidden" name="id">
+
+<label>Kode NKS</label>
+<input name="kode_nks" readonly>
+
+<label>No Ruta</label>
+<input name="no_ruta" readonly>
+
+<label>R301</label>
+<input name="r301" type="number">
+
+<label>R304</label>
+<input name="r304" type="number">
+
+<label>R305</label>
+<input name="r305" type="number">
+
+<label>R407</label>
+<input name="r407" type="number">
+
+<label>R503</label>
+<input name="r503" type="number">
+
+<label>R1106</label>
+<input name="r1106" type="number">
+
+<label>Status Lapangan</label>
+<select name="status_lapangan" onchange="warna(this,'tgl_selesai_lapangan')">
+  <option>Belum</option><option>Proses</option><option>Selesai</option>
+</select>
+
+<input type="date" name="tgl_selesai_lapangan">
+<textarea name="catatan_lapangan" placeholder="Catatan Lapangan"></textarea>
+
+<label>Status Pemeriksaan</label>
+<select name="status_pemeriksaan" onchange="warna(this,'tgl_selesai_pemeriksaan')">
+  <option>Belum</option><option>Proses</option><option>Selesai</option>
+</select>
+<input type="date" name="tgl_selesai_pemeriksaan">
+<textarea name="catatan_pemeriksaan"></textarea>
+
+<label>Status Pengolahan</label>
+<select name="status_pengolahan" onchange="warna(this,'tgl_selesai_pengolahan')">
+  <option>Belum</option><option>Proses</option><option>Selesai</option>
+</select>
+<input type="date" name="tgl_selesai_pengolahan">
+<textarea name="catatan_pengolahan"></textarea>
+
+<label >Petugas Pendataan</label>
+<input name="pendata" placeholder="Pendata" readonly>
+<label >Petugas Pengawas</label>
+<input name="pengawas" placeholder="Pengawas" readonly>
+<label >Petugas Pengolahan</label>
+<select name="pengolah">
+  <option value="">-- Pilih Status --</option>
+  <option>Pardi</option>
+  <option>Nada</option>
+  <option>Rindia</option>
+  <option>Rahayu</option>
+  <option>Devi</option>
+  <option>Sri Wijayanthi</option>
+  <option>Cintya</option>
+  <option>Suardani</option>
+</select>
+
+<button>Simpan</button>
+
+<button type="button" class="btn-back" onclick="goBack()"> &#11013; Kembali</button>
+<button type="button" class="btn-back" onclick="home()"> Halaman Awal</button>
+
+</form>
+</div>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbzBUygParmLy7GLvQySFd2hRj6YqGD3twpmMIdzu6T8w7uLtbbqb5Xru1y8k22mCDoF/exec";
+
+const d = JSON.parse(localStorage.getItem("edit")) || {};
+// Object.keys(d).forEach(k=>{
+//   const e=document.querySelector(`[name="${k}"]`);
+//   if(e) e.value=d[k];
+// });
+
+for (const k in d) {
+  const el = document.querySelector(`[name="${k}"]`);
+  if (!el) continue;
+
+  if (el.type === "date") {
+    el.value = formatDateForInput(d[k]);
+  } 
+  else if (el.tagName === "SELECT") {
+    [...el.options].forEach(opt=>{
+      if (opt.value == d[k]) opt.selected = true;
+    });
+  } 
+  else {
+    el.value = d[k];
+  }
+}
+
+function formatDateForInput(d) {
+  if (!d) return "";
+  const date = new Date(d);
+  if (isNaN(date)) return "";
+  return date.toISOString().split("T")[0];
+}
+
+const form = document.getElementById("f");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const btn = form.querySelector("button");
+  btn.disabled = true;
+
+  const data = Object.fromEntries(new FormData(form));
+
+  fetch(API,{
+    method:"POST",
+    mode:"no-cors",              // ⬅️ INI KUNCI UTAMA
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body: JSON.stringify(data)
+  })
+  .then(()=>{
+    alert("Data berhasil disimpan");
+    window.location.href = "index.html";
+  })
+  .catch(err=>{
+    alert("Gagal menyimpan data");
+    console.error(err);
+    btn.disabled = false;
+  });
+});
+
+function goBack(){
+  history.back();
+  //window.location.href = "index.html";
+}
+function home(){
+  window.location.href = "index.html";
+}
+
+</script>
+
+<script>
+//fitur top dan down page
+function scrollTopPage(){
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function scrollBottomPage(){
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+}
+</script>
+
+<button class="scroll-btn up" onclick="scrollTopPage()">&#8593;</button>
+<button class="scroll-btn down" onclick="scrollBottomPage()">&#8595;</button>
+</body>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  font-family:system-ui, Arial;
+  background:#f2f2f2;
+  margin:0;
+  padding:12px;
+}
+form{
+  background:#ffffff;
+  padding:16px;
+  border-radius:12px;
+}
+h2{
+  text-align:center;
+  margin-bottom:16px;
+}
+label{
+  font-weight:600;
+  margin-top:14px;
+  display:block;
+}
+input, select, textarea{
+  width:100%;
+  padding:14px;
+  margin-top:6px;
+  font-size:16px; /* penting agar keyboard HP nyaman */
+  border:1px solid #ccc;
+  border-radius:10px;
+}
+input:focus, select:focus, textarea:focus{
+  outline:none;
+  border-color:#1976d2;
+}
+textarea{
+  resize:none;
+}
+button{
+  margin-top:24px;
+  padding:16px;
+  width:100%;
+  font-size:18px;
+  font-weight:bold;
+  background:#1976d2;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+}
+button:active{
+  transform:scale(0.98);
+}
+
+.btn-back{
+  background:#eee;
+  color:#333;
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:14px;
+  margin-bottom:12px;
+}
+.btn-back:active{
+  transform:scale(0.97);
+}
+
+.scroll-btn{
+  position:fixed;
+  right:16px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:none;
+  font-size:22px;
+  font-weight:bold;
+  background:#6b0218;
+  color:white;
+  box-shadow:0 4px 10px rgba(0,0,0,0.25);
+  z-index:999;
+}
+
+.scroll-btn.up{
+  bottom:80px;
+}
+
+.scroll-btn.down{
+  bottom:20px;
+}
+
+</style>
+
+</html>
